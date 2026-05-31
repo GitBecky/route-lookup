@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UPS Route Lookup</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+      padding: 40px;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: #351C15;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-icon svg { width: 28px; height: 28px; }
+
+    .logo h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #351C15;
+    }
+
+    .logo p {
+      font-size: 13px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 15px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #351C15;
+    }
+
+    button {
+      padding: 12px 20px;
+      background: #351C15;
+      color: #FFD100;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    button:hover { background: #4e2a1e; }
+
+    .hint {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 6px;
+    }
+
+    .result {
+      margin-top: 28px;
+      display: none;
+    }
+
+    .result.visible { display: block; }
+
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+    }
+
+    .result-table thead tr {
+      background: #351C15;
+      color: #FFD100;
+    }
+
+    .result-table thead th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .result-table tbody tr {
+      background: #fff;
+    }
+
+    .result-table tbody tr:nth-child(even) {
+      background: #faf7f5;
+    }
+
+    .result-table tbody td {
+      padding: 14px 16px;
+      font-size: 15px;
+      color: #222;
+      border-top: 1px solid #eee;
+    }
+
+    .error {
+      margin-top: 24px;
+      padding: 14px 18px;
+      background: #fff3f3;
+      border: 1px solid #ffc0c0;
+      border-radius: 8px;
+      color: #c0392b;
+      font-size: 14px;
+      display: none;
+    }
+
+    .error.visible { display: block; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="10.5" cy="10.5" r="6.5" stroke="#FFD100" stroke-width="2.2"/>
+        <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="#FFD100" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Route Lookup</h1>
+      <p>Search by Route ID or Route Name</p>
+    </div>
+  </div>
+
+  <label for="searchInput">Enter Route ID or Route Name</label>
+  <div class="input-row">
+    <input type="text" id="searchInput" placeholder="e.g. 60A or CALO" autocomplete="off" />
+    <button onclick="doSearch()">Search</button>
+  </div>
+  <div class="hint">Not case-sensitive — enter upper or lower case</div>
+
+  <div class="error" id="errorMsg">
+    I can't find a Route ID or Name with that value.
+  </div>
+
+  <div class="result" id="resultArea">
+    <table class="result-table">
+      <thead>
+        <tr>
+          <th>Route ID</th>
+          <th>Route Name</th>
+          <th>Dispatch Area</th>
+        </tr>
+      </thead>
+      <tbody id="resultBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const data = [
+    ["60A","CALO","ASHEVILLE"],
+    ["60B","PWEE","ASHEVILLE"],
+    ["60S","60S","ASHEVILLE"],
+    ["61A","SULY","ASHEVILLE"],
+    ["61B","KINS","ASHEVILLE"],
+    ["61C","JROB","ASHEVILLE"],
+    ["61S","STAK","ASHEVILLE"],
+    ["62A","HEAT","ASHEVILLE"],
+    ["62B","FWYB","ASHEVILLE"],
+    ["62C","DERS","ASHEVILLE"],
+    ["62D","DNCN","ASHEVILLE"],
+    ["62E","VGTA","ASHEVILLE"],
+    ["62F","AMBR","ASHEVILLE"],
+    ["62S","62S","ASHEVILLE"],
+    ["63A","GOKU","ASHEVILLE"],
+    ["63B","LOOP","ASHEVILLE"],
+    ["63C","HULK","ASHEVILLE"],
+    ["63D","DRE","ASHEVILLE"],
+    ["63E","GUY","ASHEVILLE"],
+    ["63S","HNDO","ASHEVILLE"],
+    ["64A","KCOY","ASHEVILLE"],
+    ["64B","HUMM","ASHEVILLE"],
+    ["64C","TSQR","ASHEVILLE"],
+    ["64D","PATT","ASHEVILLE"],
+    ["64E","780","ASHEVILLE"],
+    ["64F","64F","ASHEVILLE"],
+    ["65A","OCT","ASHEVILLE"],
+    ["65B","JETS","ASHEVILLE"],
+    ["65C","DOUG","ASHEVILLE"],
+    ["65D","OUTL","ASHEVILLE"],
+    ["65E","SPLT","ASHEVILLE"],
+    ["65S","65S","ASHEVILLE"],
+    ["66A","TODD","ASHEVILLE"],
+    ["66B","CANL","ASHEVILLE"],
+    ["66C","MONK","ASHEVILLE"],
+    ["66D","IXXI","ASHEVILLE"],
+    ["67B","AAAA","ASHEVILLE"],
+    ["67C","MUSH","ASHEVILLE"],
+    ["67D","ODB","ASHEVILLE"],
+    ["67E","MAY","ASHEVILLE"],
+    ["67S","67S","ASHEVILLE"],
+    ["68A","USA1","ASHEVILLE"],
+    ["68B","HATH","ASHEVILLE"],
+    ["68C","THEU","ASHEVILLE"],
+    ["68D","GATE","ASHEVILLE"],
+    ["69A","GOON","ASHEVILLE"],
+    ["69B","CYM","ASHEVILLE"],
+    ["69S","69S","ASHEVILLE"],
+    ["70A","MANU","ASHEVILLE"],
+    ["70B","BWAY","ASHEVILLE"],
+    ["71A","HAYW","ASHEVILLE"],
+    ["71B","PLZA","ASHEVILLE"],
+    ["71C","SIR","ASHEVILLE"],
+    ["71D","40J","ASHEVILLE"],
+    ["71E","AMBY","ASHEVILLE"],
+    ["26A","TN23","MT MITCHELL"],
+    ["26B","OXX","MT MITCHELL"],
+    ["26C","SHAD","MT MITCHELL"],
+    ["26X","26X","MT MITCHELL"],
+    ["27A","TOWN","MT MITCHELL"],
+    ["27B","RASH","MT MITCHELL"],
+    ["27X","27X","MT MITCHELL"],
+    ["28A","TES","MT MITCHELL"],
+    ["28B","FSU","MT MITCHELL"],
+    ["28C","UNCA","MT MITCHELL"],
+    ["28X","28X","MT MITCHELL"],
+    ["29A","DON","MT MITCHELL"],
+    ["29B","YAZN","MT MITCHELL"],
+    ["29C","PLAY","MT MITCHELL"],
+    ["29X","29X","MT MITCHELL"],
+    ["30A","AFC","MT MITCHELL"],
+    ["30B","KOOL","MT MITCHELL"],
+    ["30C","MKIN","MT MITCHELL"],
+    ["30D","DRAN","MT MITCHELL"],
+    ["30X","30X","MT MITCHELL"],
+    ["31A","MAGI","MT MITCHELL"],
+    ["31B","12G","MT MITCHELL"],
+    ["31C","WARD","MT MITCHELL"],
+    ["31X","31X","MT MITCHELL"],
+    ["32A","BUCK","MT MITCHELL"],
+    ["32B","XCAL","MT MITCHELL"],
+    ["33A","WEEN","MT MITCHELL"],
+    ["33B","SAM","MT MITCHELL"],
+    ["33C","SCAR","MT MITCHELL"],
+    ["33X","33X","MT MITCHELL"],
+    ["34A","BANK","MT MITCHELL"],
+    ["34B","UOFM","MT MITCHELL"],
+    ["34C","PETE","MT MITCHELL"],
+    ["34D","TINY","MT MITCHELL"],
+    ["35A","KILO","MT MITCHELL"],
+    ["35B","AURI","MT MITCHELL"],
+    ["35C","CANN","MT MITCHELL"],
+    ["35D","TONY","MT MITCHELL"],
+    ["36A","FAVR","MT MITCHELL"],
+    ["36B","WARR","MT MITCHELL"],
+    ["36C","MLB","MT MITCHELL"],
+    ["36D","FORK","MT MITCHELL"],
+    ["36E","TUCK","MT MITCHELL"],
+    ["36X","36X","MT MITCHELL"],
+    ["37A","PIE","MT MITCHELL"],
+    ["37B","5LN","MT MITCHELL"],
+    ["38A","SEAY","MT MITCHELL"],
+    ["38B","COLT","MT MITCHELL"],
+    ["38C","CRE","MT MITCHELL"],
+    ["38D","KHAL","MT MITCHELL"],
+    ["38X","38X","MT MITCHELL"],
+    ["39A","VOLS","MT MITCHELL"],
+    ["39B","COVE","MT MITCHELL"],
+    ["39C","BRU","MT MITCHELL"],
+    ["39D","SMK","MT MITCHELL"],
+    ["39X","39X","MT MITCHELL"]
+  ];
+
+  function doSearch() {
+    const input = document.getElementById("searchInput").value.trim().toUpperCase();
+    const resultArea = document.getElementById("resultArea");
+    const errorMsg = document.getElementById("errorMsg");
+    const resultBody = document.getElementById("resultBody");
+
+    resultArea.classList.remove("visible");
+    errorMsg.classList.remove("visible");
+    resultBody.innerHTML = "";
+
+    if (!input) return;
+
+    const match = data.find(row => row[0] === input || row[1] === input);
+
+    if (match) {
+      const tr = document.createElement("tr");
+      match.forEach(val => {
+        const td = document.createElement("td");
+        td.textContent = val;
+        tr.appendChild(td);
+      });
+      resultBody.appendChild(tr);
+      resultArea.classList.add("visible");
+    } else {
+      errorMsg.classList.add("visible");
+    }
+  }
+
+  document.getElementById("searchInput").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") doSearch();
+  });
+</script>
+
+</body>
+</html>
