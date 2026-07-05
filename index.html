@@ -363,4 +363,14 @@
       resultBody.appendChild(tr);
       resultArea.classList.add("visible");
     } else {
-  
+      errorMsg.classList.add("visible");
+    }
+  }
+
+  document.getElementById("searchInput").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") doSearch();
+  });
+</script>
+
+</body>
+</html>
