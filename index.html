@@ -227,7 +227,7 @@
     ["61B","KINS","ASHEVILLE"],
     ["61C","JROB","ASHEVILLE"],
     ["61S","STAK","ASHEVILLE"],
-    ["62A","HEAT","ASHEVILLE"],
+    ["62A","POOH","ASHEVILLE"],
     ["62B","FWYB","ASHEVILLE"],
     ["62C","DERS","ASHEVILLE"],
     ["62D","DNCN","ASHEVILLE"],
@@ -240,7 +240,7 @@
     ["63D","DRE","ASHEVILLE"],
     ["63E","GUY","ASHEVILLE"],
     ["63S","HNDO","ASHEVILLE"],
-    ["64A","KCOY","ASHEVILLE"],
+    ["64A","HEAT","ASHEVILLE"],
     ["64B","HUMM","ASHEVILLE"],
     ["64C","TSQR","ASHEVILLE"],
     ["64D","PATT","ASHEVILLE"],
@@ -262,7 +262,7 @@
     ["67E","MAY","ASHEVILLE"],
     ["67S","67S","ASHEVILLE"],
     ["68A","USA1","ASHEVILLE"],
-    ["68B","HATH","ASHEVILLE"],
+    ["68B","FORD","ASHEVILLE"],
     ["68C","THEU","ASHEVILLE"],
     ["68D","GATE","ASHEVILLE"],
     ["69A","GOON","ASHEVILLE"],
@@ -279,9 +279,10 @@
     ["26B","OXX","MT MITCHELL"],
     ["26C","SHAD","MT MITCHELL"],
     ["26X","26X","MT MITCHELL"],
+    ["26Y","MAHL","MT MITCHELL"],
     ["27A","TOWN","MT MITCHELL"],
     ["27B","RASH","MT MITCHELL"],
-    ["27X","27X","MT MITCHELL"],
+    ["27X","KIMB","MT MITCHELL"],
     ["28A","TES","MT MITCHELL"],
     ["28B","FSU","MT MITCHELL"],
     ["28C","UNCA","MT MITCHELL"],
@@ -294,17 +295,20 @@
     ["30B","KOOL","MT MITCHELL"],
     ["30C","MKIN","MT MITCHELL"],
     ["30D","DRAN","MT MITCHELL"],
+    ["30M","HILL","MT MITCHELL"],
+    ["30W","WEAV","MT MITCHELL"],
     ["30X","30X","MT MITCHELL"],
     ["31A","MAGI","MT MITCHELL"],
     ["31B","12G","MT MITCHELL"],
     ["31C","WARD","MT MITCHELL"],
-    ["31X","31X","MT MITCHELL"],
+    ["31X","197","MT MITCHELL"],
     ["32A","BUCK","MT MITCHELL"],
     ["32B","XCAL","MT MITCHELL"],
+    ["32X","80","MT MITCHELL"],
     ["33A","WEEN","MT MITCHELL"],
     ["33B","SAM","MT MITCHELL"],
     ["33C","SCAR","MT MITCHELL"],
-    ["33X","33X","MT MITCHELL"],
+    ["33X","BYPS","MT MITCHELL"],
     ["34A","BANK","MT MITCHELL"],
     ["34B","UOFM","MT MITCHELL"],
     ["34C","PETE","MT MITCHELL"],
@@ -313,14 +317,16 @@
     ["35B","AURI","MT MITCHELL"],
     ["35C","CANN","MT MITCHELL"],
     ["35D","TONY","MT MITCHELL"],
+    ["35X","EAST","MT MITCHELL"],
     ["36A","FAVR","MT MITCHELL"],
-    ["36B","WARR","MT MITCHELL"],
+    ["36B","G8TR","MT MITCHELL"],
     ["36C","MLB","MT MITCHELL"],
     ["36D","FORK","MT MITCHELL"],
     ["36E","TUCK","MT MITCHELL"],
-    ["36X","36X","MT MITCHELL"],
+    ["36X","SUDN","MT MITCHELL"],
     ["37A","PIE","MT MITCHELL"],
     ["37B","5LN","MT MITCHELL"],
+    ["37X","DOT","MT MITCHELL"],
     ["38A","SEAY","MT MITCHELL"],
     ["38B","COLT","MT MITCHELL"],
     ["38C","CRE","MT MITCHELL"],
@@ -330,7 +336,7 @@
     ["39B","COVE","MT MITCHELL"],
     ["39C","BRU","MT MITCHELL"],
     ["39D","SMK","MT MITCHELL"],
-    ["39X","39X","MT MITCHELL"]
+    ["39X","DRIS","MT MITCHELL"]
   ];
 
   function doSearch() {
@@ -357,14 +363,4 @@
       resultBody.appendChild(tr);
       resultArea.classList.add("visible");
     } else {
-      errorMsg.classList.add("visible");
-    }
-  }
-
-  document.getElementById("searchInput").addEventListener("keydown", function(e) {
-    if (e.key === "Enter") doSearch();
-  });
-</script>
-
-</body>
-</html>
+  
